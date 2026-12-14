@@ -37,7 +37,6 @@ function keywordFallbackSearch(documents, query) {
     "che", "come", "dove", "quando", "quale", "quali", "qual", "cosa", "fa",
     "per", "con", "del", "della", "dello", "delle", "degli", "dei", "una",
     "uno", "the", "what", "where", "when", "which", "with", "for", "how",
-    "weather", "meteo", "oggi",
   ]);
   const normalize = (value) =>
     value
@@ -60,12 +59,6 @@ function keywordFallbackSearch(documents, query) {
     })
     .filter((doc) => doc.score > 0)
     .sort((a, b) => b.score - a.score);
-}
-
-function isWeatherQuery(query) {
-  return /\b(meteo|tempo|temperatura|temperature|piove|piover[aà]|pioggia|weather|forecast|rain|snow)\b/i.test(
-    query,
-  );
 }
 
 function detectResponseLanguage(query, preferredLanguage) {
@@ -91,13 +84,6 @@ function detectResponseLanguage(query, preferredLanguage) {
   if (italianScore > englishScore) return "it";
   if (englishScore > italianScore) return "en";
   return preferredLanguage === "en" ? "en" : "it";
-}
-
-function extractWeatherLocation(query) {
-  const match = query.match(
-    /\b(?:a|in|at|for)\s+(.+?)(?=\s+\b(?:oggi|ora|adesso|attualmente|today|now|currently)\b|[?!;.]|$)/i,
-  );
-  return match?.[1]?.trim() || null;
 }
 
 function mapWebResults(results, language) {
@@ -150,77 +136,6 @@ async function searchWeb(query, language) {
   };
 }
 
-async function getCurrentWeather(location, language) {
-  const geocodeUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
-  geocodeUrl.search = new URLSearchParams({
-    name: location,
-    count: "1",
-    language,
-    format: "json",
-  });
-  const geocodeResponse = await fetch(geocodeUrl);
-  if (!geocodeResponse.ok) {
-    throw new Error(`Weather location lookup failed (HTTP ${geocodeResponse.status}).`);
-  }
-
-  const geocodeData = await geocodeResponse.json();
-  const city = geocodeData.results?.[0];
-  if (!city) return null;
-
-  const weatherUrl = new URL("https://api.open-meteo.com/v1/forecast");
-  weatherUrl.search = new URLSearchParams({
-    latitude: String(city.latitude),
-    longitude: String(city.longitude),
-    current:
-      "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
-    timezone: "auto",
-  });
-  const weatherResponse = await fetch(weatherUrl);
-  if (!weatherResponse.ok) {
-    throw new Error(`Current weather lookup failed (HTTP ${weatherResponse.status}).`);
-  }
-
-  const weatherData = await weatherResponse.json();
-  return { city, current: weatherData.current };
-}
-
-function describeWeatherCode(code, language) {
-  const conditions = {
-    it: {
-      clear: "sereno",
-      partlyCloudy: "parzialmente nuvoloso",
-      overcast: "coperto",
-      fog: "nebbia",
-      drizzle: "pioviggine",
-      rain: "pioggia",
-      snow: "neve",
-      storm: "temporale",
-      variable: "condizioni variabili",
-    },
-    en: {
-      clear: "clear",
-      partlyCloudy: "partly cloudy",
-      overcast: "overcast",
-      fog: "fog",
-      drizzle: "drizzle",
-      rain: "rain",
-      snow: "snow",
-      storm: "thunderstorm",
-      variable: "variable conditions",
-    },
-  }[language];
-
-  if (code === 0) return conditions.clear;
-  if ([1, 2].includes(code)) return conditions.partlyCloudy;
-  if (code === 3) return conditions.overcast;
-  if ([45, 48].includes(code)) return conditions.fog;
-  if ([51, 53, 55, 56, 57].includes(code)) return conditions.drizzle;
-  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return conditions.rain;
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return conditions.snow;
-  if ([95, 96, 99].includes(code)) return conditions.storm;
-  return conditions.variable;
-}
-
 app.post("/api/search", async (req, res) => {
   let documents;
   let query = "";
@@ -239,34 +154,6 @@ app.post("/api/search", async (req, res) => {
     const preferredLanguage = req.body?.language === "en" ? "en" : "it";
     responseLanguage = detectResponseLanguage(query, preferredLanguage);
     documents = await loadDocuments();
-
-    if (isWeatherQuery(query)) {
-      const location = extractWeatherLocation(query);
-      if (location) {
-        requestStage = "weather";
-        const weather = await getCurrentWeather(location, responseLanguage);
-        if (weather) {
-          const { city, current } = weather;
-          const conditions = describeWeatherCode(current.weather_code, responseLanguage);
-          const answer = responseLanguage === "it"
-            ? `A ${city.name}${city.country ? `, ${city.country}` : ""}: ${conditions}, ${current.temperature_2m} °C (percepita ${current.apparent_temperature} °C), umidità ${current.relative_humidity_2m}%, precipitazioni ${current.precipitation} mm e vento ${current.wind_speed_10m} km/h.`
-            : `In ${city.name}${city.country ? `, ${city.country}` : ""}: ${conditions}, ${current.temperature_2m} °C (feels like ${current.apparent_temperature} °C), humidity ${current.relative_humidity_2m}%, precipitation ${current.precipitation} mm, and wind ${current.wind_speed_10m} km/h.`;
-          return res.json({
-            mode: "weather",
-            answer,
-            results: [{
-              title: responseLanguage === "it" ? `Meteo attuale a ${city.name}` : `Current weather in ${city.name}`,
-              category: responseLanguage === "it" ? "Meteo · Open-Meteo" : "Weather · Open-Meteo",
-              url: "https://open-meteo.com/",
-              content: responseLanguage === "it"
-                ? `${answer} Rilevazione: ${current.time}.`
-                : `${answer} Observation time: ${current.time}.`,
-              tags: [responseLanguage === "it" ? "Meteo" : "Weather", "Open-Meteo"],
-            }],
-          });
-        }
-      }
-    }
 
     if (!process.env.TAVILY_API_KEY) {
       return res.json({
@@ -377,13 +264,6 @@ ${JSON.stringify(results.map(({ title, url, content }, index) => ({
           ? `Ho trovato queste pagine, ma il provider AI non è riuscito a generare un riepilogo${providerStatus}. Puoi consultare direttamente le fonti.`
           : `I found these pages, but the AI provider could not generate a summary${providerStatus}. You can consult the sources directly.`),
         results: mapWebResults(webResults, responseLanguage),
-      });
-    }
-
-    if (requestStage === "weather" && documents) {
-      return res.status(502).json({
-        error: responseLanguage === "it" ? "Ricerca meteo non riuscita." : "Weather search failed.",
-        details: error.message,
       });
     }
 

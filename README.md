@@ -1,6 +1,6 @@
 # Express AI Search Bar
 
-A full-stack starter project featuring an **Express.js** backend and a responsive search page powered by Tavily web search and an OpenAI-compatible AI model. Current weather queries use Open-Meteo.
+A full-stack starter project featuring an **Express.js** backend and a responsive search page powered by Tavily web search and an OpenAI-compatible AI model.
 
 ## Project Structure
 
@@ -30,7 +30,7 @@ express-ai-search/
    ```bash
    cp .env.example .env
    ```
-   Add a Tavily key from [app.tavily.com](https://app.tavily.com) as `TAVILY_API_KEY` for web search. Add your `OPENAI_API_KEY` for AI summaries. Set `OPENAI_BASE_URL` to `https://api.openai.com/v1` for OpenAI, or to `https://openrouter.ai/api/v1` for OpenRouter, and set `OPENAI_MODEL` to a model supported by that provider. For OpenRouter's free tier, `google/gemma-4-26b-a4b-it:free` is one option; free-model availability and limits can vary. If Tavily is not configured or unavailable, the server falls back to keyword matching over the local content. Weather queries for a named location use Open-Meteo.
+   Add a Tavily key from [app.tavily.com](https://app.tavily.com) as `TAVILY_API_KEY` for web search. Add your `OPENAI_API_KEY` for AI summaries. Set `OPENAI_BASE_URL` to `https://api.openai.com/v1` for OpenAI, or to `https://openrouter.ai/api/v1` for OpenRouter, and set `OPENAI_MODEL` to a model supported by that provider. For OpenRouter's free tier, `google/gemma-4-26b-a4b-it:free` is one option; free-model availability and limits can vary. If Tavily is not configured or unavailable, the server falls back to keyword matching over the local content.
 
 3. Start the server:
    ```bash
