@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "title": "Getting Started with Node.js and Express",
+    "category": "Backend",
+    "tags": ["nodejs", "express", "api", "javascript"],
+    "url": "/articles/nodejs-express-guide",
+    "content": "Learn how to build fast, scalable REST APIs using Node.js and Express, including routing, middleware, and error handling."
+  },
+  {
+    "id": 2,
+    "title": "Understanding React Hooks and State Management",
+    "category": "Frontend",
+    "tags": ["react", "hooks", "frontend", "typescript"],
+    "url": "/articles/react-hooks-state",
+    "content": "A practical guide to useState, useEffect, useMemo, and custom hooks for clean state management in modern React apps."
+  },
+  {
+    "id": 3,
+    "title": "PostgreSQL vs SQLite for Full-Stack Apps",
+    "category": "Database",
+    "tags": ["sql", "postgresql", "sqlite", "database"],
+    "url": "/articles/postgres-vs-sqlite",
+    "content": "Compare PostgreSQL and SQLite in terms of concurrency, setup complexity, performance, and deployment workflows."
+  },
+  {
+    "id": 4,
+    "title": "Integrating AI Search with OpenAI Embeddings and LLMs",
+    "category": "AI & Data",
+    "tags": ["ai", "openai", "search", "nlp"],
+    "url": "/articles/ai-search-integration",
+    "content": "Upgrade traditional keyword search into natural-language semantic search and instant AI answers using OpenAI models."
+  },
+  {
+    "id": 5,
+    "title": "Securing REST APIs: Rate Limiting, CORS, and Validation",
+    "category": "Security",
+    "tags": ["security", "cors", "api", "backend"],
+    "url": "/articles/securing-rest-apis",
+    "content": "Essential security practices for Express servers including input validation, CORS policies, environment variables, and rate limiting."
+  }
+]

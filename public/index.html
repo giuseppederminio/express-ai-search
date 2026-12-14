@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ricerca AI intelligente</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="language-switch" role="group" aria-label="Lingua del sito e delle risposte">
+      <button type="button" class="language-button" data-language="it" aria-label="Italiano" title="Italiano">
+        <svg class="language-icon" viewBox="0 0 24 16" aria-hidden="true">
+          <rect width="8" height="16" fill="#009246" />
+          <rect x="8" width="8" height="16" fill="#fff" />
+          <rect x="16" width="8" height="16" fill="#ce2b37" />
+          <rect x="0.5" y="0.5" width="23" height="15" rx="1.5" fill="none" stroke="#64748b" />
+        </svg>
+        <span>IT</span>
+      </button>
+      <button type="button" class="language-button" data-language="en" aria-label="English" title="English">
+        <svg class="language-icon" viewBox="0 0 24 16" aria-hidden="true">
+          <rect width="24" height="16" fill="#012169" />
+          <path d="M0 0h3l21 13v3h-3L0 3zM24 0h-3L0 13v3h3L24 3z" fill="#fff" />
+          <path d="M0 0h1.5L24 14v2h-1.5L0 2zM24 0h-1.5L0 14v2h1.5L24 2z" fill="#c8102e" />
+          <path d="M0 6h24v4H0zM10 0h4v16h-4z" fill="#fff" />
+          <path d="M0 7h24v2H0zM11 0h2v16h-2z" fill="#c8102e" />
+          <rect x="0.5" y="0.5" width="23" height="15" rx="1.5" fill="none" stroke="#64748b" />
+        </svg>
+        <span>EN</span>
+      </button>
+    </div>
+
+    <header class="hero">
+      <h1 id="page-title">Ricerca AI intelligente</h1>
+      <p id="page-description">Per usare le risposte AI e la ricerca web, configura nel file .env la chiave API del provider AI e quella di Tavily.</p>
+    </header>
+
+    <form id="search-form" class="search-box" role="search">
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Per esempio: come proteggo un'API Express?"
+        aria-label="Cerca nel sito"
+        required
+      />
+      <button
+        type="button"
+        id="clear-btn"
+        class="clear-btn hidden"
+        aria-label="Cancella ricerca"
+        title="Cancella ricerca"
+      >×</button>
+      <button type="submit" id="search-btn">Cerca</button>
+    </form>
+
+    <div class="suggestions">
+      <span id="suggestions-label">Prova:</span>
+      <button type="button" class="chip" data-suggestion="rest-api">API REST con Node</button>
+      <button type="button" class="chip" data-suggestion="databases">PostgreSQL o SQLite</button>
+      <button type="button" class="chip" data-suggestion="security">Proteggere il backend</button>
+    </div>
+
+    <section id="status" class="status hidden" aria-live="polite"></section>
+
+    <section id="ai-answer-box" class="ai-answer hidden">
+      <div class="ai-badge" id="ai-badge">Risposta AI</div>
+      <p id="ai-answer-text"></p>
+    </section>
+
+    <section id="results-list" class="results"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
